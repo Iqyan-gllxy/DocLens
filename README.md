@@ -2,7 +2,7 @@
 
 Review reports, proposals and other documents against your own requirements. Compare identifiers across two files, find missing sections, check citations and inspect the evidence before making changes.
 
-**1.0.0-rc.2 · Preview** · [Download the complete ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-1.0.0-rc.2.zip)
+**1.0.0-rc.2 · Browser preview** · [Download the complete ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-1.0.0-rc.2.zip)
 
 English and Indonesian interfaces and rules are available. Choose the language before loading files because switching pages resets the editor. Rules and field comparisons run locally. AI questions and Crossref lookups are optional.
 
@@ -13,6 +13,35 @@ Select **Procurement** and click **Try industry example**. The sample omits the 
 The ten editable examples cover research papers, business plans, financial reports, procurement, contracts, job descriptions, policy documents, sustainability reports, technical guides and scholarship essays. They illustrate structural checks. They cannot establish legal or regulatory compliance.
 
 To compare your own documents, import or paste A and B. Choose up to 40 comma-separated labels such as `Project ID, Currency`. Write each field on a separate line as `Currency: EUR`. Labels ignore case and normalize whitespace. Values are compared literally after trimming. Missing and repeated fields require review. There is no currency conversion or semantic comparison. The MCP tool `compare_documents` accepts `left`, `right` and `labels` as strings.
+
+## Use DocLens with an AI assistant
+
+Choose one package for your client. These are experimental community builds. Review the source before installing. The browser extension ZIP is a separate product.
+
+| Client | Download and setup |
+| --- | --- |
+| ChatGPT Desktop or a compatible Agent Plugins host | [Desktop plugin ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-ChatGPT-Desktop.zip) · Install Node.js 24 on PATH. Where available, use Plugins → Add ZIP file, then open the plugin on desktop. Local tools do not run on the web. |
+| Claude Desktop | [Desktop extension (.mcpb)](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-Claude.mcpb) · Open the downloaded file in Claude Desktop, inspect permissions and install if permitted. Unsigned extensions may be blocked by policy. |
+| ChatGPT web with ZIP import | [Review skill ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-Review.zip) · Import through Plugins → Add ZIP file where supported. Instructions only. No local rule engine. |
+| Other chat clients | [Review instructions](ai/SKILL.md) · Use as a prompt. For local MCP clients, extract the Desktop ZIP and configure Node with an absolute path to server.js as shown below. |
+
+For Claude Desktop manual configuration or other clients using mcpServers, merge this entry into the existing settings. Replace the path. Avoid installing twice.
+
+~~~json
+{"mcpServers":{"doclens":{"command":"node","args":["C:/Projects/DocLens/server.js"]}}}
+~~~
+
+**Check the installation** in a fresh chat:
+
+> Use DocLens compare_documents on two texts, “ID: A” and “ID: B”, with labels “ID”. Show the actual tool result. If unavailable, say so.
+
+Expect a tool call reporting different values on line 1. An answer without a tool call does not verify installation.
+
+The four read-only tools are extract_guidelines, audit_document, compare_documents and check_citations. They process supplied text and make no network requests. The host AI may process the same content under its own policies. Keep confidential documents in the standalone local app if sharing is not authorized. No hosted MCP endpoint is provided. Web connectors requiring a remote URL cannot use these local packages.
+
+**Build and verification** · After node setup.js, run node package-ai.js to build and exercise the packages. The --pack-only option skips child-process tests. The preview manifests passed schema checks. Both extracted server payloads passed stdio initialization, discovery, all four tool calls and invalid-input checks. Native client installation remains unverified. ZIP import depends on client, plan and workspace permissions.
+
+[ChatGPT plugins](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) · [Agent Plugins](https://developers.openai.com/plugins/build/plugins) · [Claude connectors](https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors)
 
 ## Quick start
 
@@ -147,4 +176,5 @@ Run `node evaluate.js path/to/private-results.json` with a private JSON array ou
 The targets are a **60% reduction in review time**, **40% fewer revision rounds**, and a **mean System Usability Scale score of 80/100**. These are goals, not measured outcomes.
 
 For each reduction, divide the difference between manual and assisted means by the positive manual mean and multiply by 100. For SUS, subtract 1 from each odd-numbered response and subtract each even-numbered response from 5. Sum the adjusted values and multiply by 2.5. Keep simulated data separate from participant results.
+
 
