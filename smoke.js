@@ -3,7 +3,7 @@ const els={}
 function element(){return {value:"",append(){},replaceChildren(){}}}
 const document={getElementById:id=>els[id]??=element(),createElement:element}
 vm.runInNewContext(fs.readFileSync("core.js","utf8")+"\n"+fs.readFileSync("ui.js","utf8"),{document})
-els.rules.defaultValue=fs.readFileSync("index.html","utf8").split("id=rules>")[1].split("</textarea>")[0]
+els.rules.defaultValue=fs.readFileSync("id.html","utf8").split("id=rules>")[1].split("</textarea>")[0]
 els.demo.onclick()
 assert.match(els.out.textContent,/4 temuan/)
 els.fix.onclick();assert.match(els.out.textContent,/3 temuan/)

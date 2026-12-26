@@ -1,19 +1,19 @@
 "use strict";
 function clean(s){return s.normalize("NFKC").replace(/\s+/gu," ").trim().toLowerCase()}
-function heading(s){return clean(s).replace(/^#{1,6} */,"").replace(/^(?:bab +)?(?:[ivxlcdm]+|\d+(?:\.\d+)*)(?:[.) :–—\-]+)(?=\S)/i,"").replace(/:$/,"").trim()}
-function audit(documentText,guidelines){
- if(typeof documentText!=="string"||!documentText.trim()||documentText.length>500000||typeof guidelines!=="string"||!guidelines.trim()||guidelines.length>20000)throw Error("Isi dokumen dan pedoman. Batas 500.000 dan 20.000 karakter.")
+function heading(s){return clean(s).replace(/^#{1,6} */,"").replace(/^(?:(?:bab|chapter) +)?(?:[ivxlcdm]+|\d+(?:\.\d+)*)(?:[.) :–—\-]+)(?=\S)/i,"").replace(/:$/,"").trim()}
+function audit(documentText,guidelines,lang='id'){
+ if(typeof documentText!=="string"||!documentText.trim()||documentText.length>500000||typeof guidelines!=="string"||!guidelines.trim()||guidelines.length>20000)throw Error("Enter a document and rules (500,000 and 20,000 character limits).")
  const lines=documentText.split(/\r?\n/), results=[],unknown=[],checked=[];
  const words=documentText.match(/[\p{L}\p{N}]+(?:[-'.,][\p{L}\p{N}]+)*/gu)||[];
  const heads=new Set(lines.map(heading));
  const totals=[];
  lines.forEach((s,i)=>{
- let m=clean(s).match(/^(?:total (?:anggaran|biaya)|jumlah anggaran|total rab)\s*[:=]?\s*rp\.?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,00|,-)?\.?(?: \((?:estimasi|perkiraan)\))?$/);
+ let m=clean(s).match(/^(?:total (?:anggaran|biaya)|jumlah anggaran|total rab|total budget)\s*[:=]?\s*(?:rp\.?|idr)\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,00|,-)?\.?(?: \((?:estimasi|perkiraan)\))?$/);
  if(m)totals.push({amount:BigInt(m[1].replaceAll(".","")).toString(),line:i+1,quote:s.trim()})
  });
  guidelines.split(/\r?\n/).forEach((raw,n)=>{
- const rule=clean(raw).replace(/^[-•] +/,"").replace(/\.$/,"");
- if(!rule)return;
+ let rule=clean(raw).replace(/^[-•] +/,"").replace(/\.$/,"");
+ if(!rule)return;rule=canonical(rule);
  const source={rule:raw.trim(),ruleLine:n+1};
  function add(code,location,evidence,action){results.push({...source,code,location,evidence,action})}
  let m;
@@ -35,9 +35,45 @@ function audit(documentText,guidelines){
  }else return unknown.push({...source,reason:"Aturan belum dikenali. Tinjau manual."});
  checked.push(source)
  });
- return {words:words.length,checked,unknown,results}
+ return {words:words.length,checked,unknown:lang==='en'?unknown.map(english):unknown,results:lang==='en'?results.map(english):results}
 }
 function fixSpaces(s){return s.replace(/(?<=\S) {2,}(?=\S)/g," ")}
-if(typeof module!=="undefined")module.exports={audit,fixSpaces}
+if(typeof module!=="undefined")module.exports={audit,fixSpaces,compareFields,canonical}
 
 
+function canonical(raw){
+ return raw.replace(/^required(?: section)?\s*:/i,"wajib:")
+ .replace(/^forbidden(?: section)?\s*:/i,"dilarang:")
+ .replace(/^(?:document )?(maximum|minimum|max|min)\s*:?\s*(\d+) words?$/i,(_,op,n)=>(/^ma/i.test(op)?"maksimal ":"minimal ")+n+" kata")
+ .replace(/^title (?:maximum|max)\s*:?\s*(\d+) words?$/i,"judul maksimal $1 kata")
+ .replace(/^no double spaces$/i,"tanpa spasi ganda")
+ .replace(/^consistent budget$/i,"anggaran konsisten")
+}
+function compareFields(a,b,labels){
+ if(!a.trim()||!b.trim()||a.length>500000||b.length>500000)throw Error("Provide two documents up to 500,000 characters each.")
+ const keys=[...new Set(labels.split(/[\n,]/).map(clean).filter(Boolean))]
+ if(!keys.length||keys.length>40)throw Error("Choose 1 to 40 field labels.")
+ function fields(s){
+ const map=new Map()
+ s.split(/\r?\n/).forEach((line,i)=>{
+ const j=line.indexOf(":")
+ if(j<1||!line.slice(j+1).trim())return
+ const k=clean(line.slice(0,j))
+ if(!keys.includes(k))return
+ if(!map.has(k))map.set(k,[])
+ map.get(k).push({line:i+1,value:line.slice(j+1).trim()})
+ })
+ return map
+ }
+ const x=fields(a),y=fields(b)
+ return keys.map(label=>{
+ const left=x.get(label)||[],right=y.get(label)||[]
+ const status=!left.length||!right.length?"missing":left.length!==1||right.length!==1?"ambiguous":left[0].value===right[0].value?"match":"different"
+ return {label,status,left,right}
+ })
+}
+function english(t){
+ if(t.reason)return {...t,reason:t.code==="BUDGET"||t.reason.startsWith("Butuh")?"Provide two labeled IDR totals.":"Unsupported rule. Review manually."}
+ const messages={MISSING:"Check the heading or add the required section.",FORBIDDEN:"Review this section for removal.",SPACE:"Replace repeated spaces between words.",TITLE:"Shorten the title to the specified limit.",WORDS:"Adjust the length to meet the word limit.",BUDGET:"Verify the totals against the original budget."}
+ return {...t,location:t.location.replaceAll("Baris ","Line ").replace("Seluruh dokumen","Entire document"),evidence:t.code==="MISSING"?t.evidence.replace("Judul persis tidak ditemukan: ","Heading not found: ").replace("baris diperiksa","lines searched"):t.code==="WORDS"?t.evidence.replace("kata termasuk judul, batas","words including headings, limit"):t.evidence,action:messages[t.code]}
+}

@@ -1,20 +1,21 @@
+const en=typeof document.documentElement!=="undefined"&&document.documentElement.lang==="en"
 const $=id=>document.getElementById(id),doc=$("doc"),rules=$("rules"),out=$("out")
 let report,backup
-function reset(){out.replaceChildren();report=null;$("fix").disabled=$("save").disabled=$("undo").disabled=true}
+function reset(){$('diff').textContent='';out.replaceChildren();report=null;$("fix").disabled=$("save").disabled=$("undo").disabled=true}
 doc.oninput=rules.oninput=reset
 $("demo").onclick=()=>{
- if(doc.value&&!confirm("Ganti naskah di editor dengan contoh?"))return
+ if(doc.value&&!confirm(en?"Replace the current text?":"Ganti naskah di editor dengan contoh?"))return
  reset();rules.value=rules.defaultValue
- doc.value="Sampul\nRiset kemasan\nBAB I Pendahuluan\nKami  menguji dua desain.\nTotal anggaran: Rp2.500.000\nRAB\nTotal anggaran: Rp2.750.000";run()
+ doc.value=en?"Cover\nPackaging study\nIntroduction\nWe  tested two designs.\nTotal budget: IDR 2000\nTotal budget: IDR 3000":"Sampul\nRiset kemasan\nBAB I Pendahuluan\nKami  menguji dua desain.\nTotal anggaran: Rp2.500.000\nRAB\nTotal anggaran: Rp2.750.000";run()
 }
-function run(){
+function run(){$("diff").textContent="";
  out.replaceChildren()
- try{report=audit(doc.value,rules.value)}catch(e){reset();out.textContent=e.message;return}
+ try{report=audit(doc.value,rules.value,en?'en':'id')}catch(e){reset();out.textContent=e.message;return}
  const {words,checked,unknown,results}=report
- out.textContent=words+" kata  •  "+checked.length+" aturan diperiksa  •  "+results.length+" temuan  •  "+unknown.length+" perlu tinjauan manual"
+ out.textContent=en?words+" words · "+checked.length+" rules checked · "+results.length+" findings · "+unknown.length+" for manual review":words+" kata  •  "+checked.length+" aturan diperiksa  •  "+results.length+" temuan  •  "+unknown.length+" perlu tinjauan manual"
  for(const t of [...unknown,...results]){
  const a=document.createElement("article"),h=document.createElement("strong")
- h.textContent="Aturan "+t.ruleLine+" · "+t.rule
+ h.textContent=(en?"Rule ":"Aturan ")+t.ruleLine+" · "+t.rule
  a.append(h,"\n"+(t.reason||[t.location,t.evidence,t.action].join("\n")));out.append(a)
  }
  $("save").disabled=false;$("fix").disabled=!results.some(t=>t.code==="SPACE")

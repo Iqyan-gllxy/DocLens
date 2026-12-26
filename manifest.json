@@ -1,2 +1,12 @@
-{"manifest_version":3,"name":"DocLens • Audit Dokumen","version":"1.0.0","action":{"default_title":"Buka DocLens"},"background":{"service_worker":"open.js"}}
-
+{
+  "manifest_version": 3,
+  "name": "DocLens - Universal AI Document Auditor",
+  "version": "1.0.0.2",
+  "version_name": "1.0.0-rc.2",
+  "action": {
+    "default_title": "Open DocLens"
+  },
+  "background": {
+    "service_worker": "open.js"
+  }
+}
