@@ -1,0 +1,358 @@
+{
+  "scores": {
+    "total": 49,
+    "tp": 23,
+    "fp": 1,
+    "tn": 23,
+    "fn": 2,
+    "skipped": 2,
+    "precision": 0.9583333333333334,
+    "recall": 0.92,
+    "evidence": 1
+  },
+  "cases": [
+    {
+      "rule": "Wajib: Metode",
+      "text": "Rencana\nHasil",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "Metodologi",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "metode dibahas nanti",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "Daftar Isi\nMetode .... 4",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "BAB I Latar belakang",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "METODE",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "2.1 Metode",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "BAB III: Metode",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "## Metode",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "Metode:",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "III. Metode",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Wajib: Metode",
+      "text": "BAB 2 – Metode",
+      "expected": false,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "Sampul",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "## SAMPUL",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "I. Sampul",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "1) Sampul",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "Sampul:",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "Tanpa sampul",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "Desain sampul",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "Sampul luar",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Dilarang: Sampul",
+      "text": "Bab 1 Pendahuluan",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "satu dua tiga empat",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "A\nB\nC\nD",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "uji-coba ini sudah selesai",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "1.000 paket di desa",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "satu dua tiga",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "a  b",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "kata-kata ini",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Maksimal 3 kata",
+      "text": "a,b,c",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Minimal 2 kata",
+      "text": "tes",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Minimal 2 kata",
+      "text": "buku-buku",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Minimal 2 kata",
+      "text": "1.000",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Minimal 2 kata",
+      "text": "dua kata",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Minimal 2 kata",
+      "text": "Tabel\nHasil",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Minimal 2 kata",
+      "text": "satu  lagi",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "A  B",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "uji   data",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "a\nb    c",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "  Inden",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "a b",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "akhir  ",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Tanpa spasi ganda",
+      "text": "a\tb",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Total anggaran: Rp5.000\nTotal RAB: Rp6.000",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Jumlah anggaran = Rp 1500\nTotal biaya: Rp 1.600,00",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Total biaya Rp1\nTotal biaya Rp2\nTotal biaya Rp1",
+      "expected": true,
+      "actual": true,
+      "manual": false
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Total anggaran: Rp1.000,-\nTotal anggaran: Rp2.000,-",
+      "expected": true,
+      "actual": false,
+      "manual": true
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Total RAB: Rp1.000 (estimasi)\nTotal RAB: Rp2.000",
+      "expected": true,
+      "actual": false,
+      "manual": true
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Total RAB: Rp1.000\nTotal biaya: Rp1000",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    },
+    {
+      "rule": "Anggaran konsisten",
+      "text": "Total anggaran: Rp 5.000,00\nTotal anggaran: Rp5.000",
+      "expected": false,
+      "actual": false,
+      "manual": false
+    }
+  ]
+}

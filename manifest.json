@@ -1,0 +1,2 @@
+{"manifest_version":3,"name":"DocLens • Audit Dokumen","version":"1.0.0","action":{"default_title":"Buka DocLens"},"background":{"service_worker":"open.js"}}
+
