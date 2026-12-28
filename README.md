@@ -193,3 +193,7 @@ The targets are a **60% reduction in review time**, **40% fewer revision rounds*
 For each reduction, divide the difference between manual and assisted means by the positive manual mean and multiply by 100. For SUS, subtract 1 from each odd-numbered response and subtract each even-numbered response from 5. Sum the adjusted values and multiply by 2.5. Keep simulated data separate from participant results.
 
 
+
+## License
+
+DocLens is released under the [MIT License](LICENSE). Bundled third-party libraries keep their own licenses.
