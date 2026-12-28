@@ -23,17 +23,17 @@ async function pdf(data){
 }
 function extract(pages){
  const rows=[]
- pages.forEach((page,p)=>page.split(/\n/).forEach((line,i)=>{
- const s=line.trim().replace(/\s+/g," ")
+ pages.forEach((page,p)=>page.split(/\r\n?|\n/).forEach((line,i)=>{
+ const quote=line.trim().replace(/\s+/g," "),s=quote.replace(/^\d+[.)] +/,"")
  let m=s.match(/^(?:\d+[.)] )?(?:bagian |bab )?(wajib|dilarang|tidak boleh)(?: ada)?\s*:\s*(.{1,80})$/i)
  let rule=m?(m[1].toLowerCase()==="wajib"?"Wajib: ":"Dilarang: ")+m[2]:""
- m=s.match(/^(?:(?:naskah|dokumen|proposal|jumlah kata)(?: terdiri dari)?\s*:?\s*)?(maksimal|maksimum|minimal|minimum) ([\d.]+) kata\.?$/i)
+ m=s.match(/^(?:(?:naskah|dokumen|proposal|jumlah kata)(?: terdiri dari)?\s*:?\s*)?(maksimal|maksimum|minimal|minimum) (\d{1,6}|\d{1,3}\.\d{3}) kata\.?$/i)
  if(m)rule=m[1]+" "+m[2].replaceAll(".","")+" kata"
  if(/^(tanpa spasi ganda|anggaran konsisten)$/i.test(s))rule=s
  const title=s.match(/\bjudul\b.{0,50}?\bmaksim(?:al|um) (\d+) kata/i)
  if(title)rule="Judul maksimal "+title[1]+" kata"
  if(/^(?:(?:required|forbidden)(?: section)?\s*:\s*.+|(?:document |title )?(?:maximum|minimum|max|min) \d+ words?|no double spaces|consistent budget)\.?$/i.test(s))rule=s.replace(/\.$/,"")
- if(rule||/\b(must|required|shall|prohibited|maximum|minimum|wajib|dilarang|harus|maksim\w+|minim\w+|tidak boleh)\b/i.test(s))rows.push({page:p+1,line:i+1,quote:s,rule})
+ if(rule||/\b(must|required|shall|prohibited|maximum|minimum|wajib|dilarang|harus|maksim\w+|minim\w+|tidak boleh)\b/i.test(s))rows.push({page:p+1,line:i+1,quote,rule})
  }))
  return rows
 }
@@ -49,11 +49,13 @@ async function rag(pages,q,key){
  return (await response.json()).choices[0].message.content
 }
 function citations(text){
- const lines=text.split(/\r?\n/),idx=lines.findIndex(l=>/^(?:#+\s*)?(daftar pustaka|references|bibliografi)\s*:?$/i.test(l.trim()))
+ const lines=text.split(/\r\n?|\n/),idx=lines.findIndex(l=>/^(?:#+\s*)?(daftar pustaka|references|bibliografi)\s*:?$/i.test(l.trim()))
  const refs=new Map(),used=new Set(),issues=[]
  if(idx>=0)lines.slice(idx+1).forEach((s,i)=>{
- const m=s.trim().match(/^([\p{L}'-]+)\b.{0,140}?\b((?:19|20)\d{2}[a-z]?)\b/iu)
- if(m)refs.set((m[1]+" "+m[2]).toLowerCase(),idx+i+2)
+ const m=s.trim().match(/^([\p{L}'-]+)(?=[\s,.(]).{0,140}?\b((?:19|20)\d{2}[a-z]?)\b/iu)
+ if(m){const key=(m[1]+" "+m[2]).toLowerCase(),line=idx+i+2
+ if(refs.has(key))issues.push({line,key,firstLine:refs.get(key),message:"Ambiguous author-year key"})
+ else refs.set(key,line)}
  })
  lines.slice(0,idx<0?lines.length:idx).forEach((s,i)=>{
  for(const m of s.matchAll(/(?:\(|;\s*)([\p{L}'-]+)(?: et al\.| dkk\.)?,\s*((?:19|20)\d{2}[a-z]?)(?=[;)])/giu)){
@@ -75,7 +77,7 @@ async function doi(text){
 }
 function docx(s,zip){
  const enc=new TextEncoder(),xml=x=>enc.encode('<?xml version="1.0" encoding="UTF-8"?>'+x)
- const body=s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").split(/\r?\n/).map(l=>'<w:p><w:r><w:t xml:space="preserve">'+l+'</w:t></w:r></w:p>').join("")
+ const body=s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").split(/\r\n?|\n/).map(l=>'<w:p><w:r><w:t xml:space="preserve">'+l+'</w:t></w:r></w:p>').join("")
  return zip.zipSync({"[Content_Types].xml":xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),"_rels/.rels":xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),"word/document.xml":xml('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>')})
 }
 return {pdf,extract,retrieve,rag,citations,doi,docx}

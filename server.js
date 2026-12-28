@@ -1,7 +1,7 @@
 "use strict"
 const {audit,compareFields}=require("./core")
 const {extract,citations}=require("./lens")
-const version="1.0.0-rc.3"
+const version="1.0.0-rc.4"
 const text=(maxLength=500000)=>({type:"string",minLength:1,maxLength})
 const tools=[],handlers=new Map()
 function register(name,title,description,properties,handler){
@@ -16,7 +16,7 @@ function register(name,title,description,properties,handler){
  })
 }
 register("audit_document","Audit document","Check supplied text against explicit rules, one per line. English: Required: Heading, Forbidden: Heading, Maximum N words, Minimum N words, Title maximum N words, No double spaces, Consistent budget (IDR only). Indonesian: Wajib: Judul, Dilarang: Judul, Maksimal N kata, Minimal N kata, Anggaran konsisten, Tanpa spasi ganda. Keep untested rules separate.",{documentText:text(),guidelines:text(20000)},({documentText,guidelines})=>{
- if(guidelines.split(/\r?\n/).length>100)throw Error("Use batches of up to 100 rules.")
+ if(guidelines.split(/\r\n?|\n/).length>100)throw Error("Use batches of up to 100 rules.")
  return audit(documentText,guidelines,"en")
 })
 register("compare_documents","Compare fields","Compare Label: Value lines between two texts. Use up to 40 comma-separated labels. Exact values only. Report missing and ambiguous fields.",{left:text(),right:text(),labels:text(2000)},({left,right,labels})=>compareFields(left,right,labels))

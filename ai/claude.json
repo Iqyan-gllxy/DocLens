@@ -2,7 +2,7 @@
  "manifest_version":"0.3",
  "name":"doclens",
  "display_name":"DocLens",
- "version":"1.0.0-rc.3",
+ "version":"1.0.0-rc.4",
  "author":{"name":"Iqyan-gllxy"},
  "description":"Local checks for document rules, citations and cross-document fields in English and Indonesian.",
  "server":{"type":"node","entry_point":"server.js","mcp_config":{"command":"node","args":["${__dirname}/server.js"]}},

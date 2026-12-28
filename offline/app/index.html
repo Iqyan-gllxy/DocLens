@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DocLens Offline · Audit naskah</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body spellcheck="false">
+<header>
+  <strong><span class="symbol" aria-hidden="true">◈</span> DocLens <span>Offline</span></strong>
+  <div class="row"><button id="hide">Sembunyikan</button><button id="clear">Bersihkan sesi</button></div>
+</header>
+<section hidden id="cover" aria-live="polite">
+  <small>SESI LOKAL</small>
+  <h1>Naskah disembunyikan</h1>
+  <p>Penyamaran hanya menutup tampilan. Sesi tetap berada di memori hingga dibersihkan.</p>
+  <button class="primary" id="resume">Lanjutkan sesi</button>
+</section>
+<main id="workspace">
+<div class="intro">
+  <div><small>AUDIT LOKAL &nbsp;/&nbsp; 0.2</small><h1>Periksa naskah</h1>
+  <p>Tanpa konektor AI. Berkas dan hasil tetap di sesi ini.</p></div>
+  <button id="demo">Coba contoh pengadaan</button>
+</div>
+<div class="grid">
+  <section>
+    <div class="row"><label for="text">Naskah A</label><label for="file" class="pick">Pilih berkas A<input id="file" type="file" accept=".txt,.md" aria-label="Pilih berkas A"></label></div>
+    <textarea id="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tempel isi naskah. Tulis judul setiap bagian di baris tersendiri."></textarea>
+    <small id="count">0 karakter</small>
+  </section>
+  <section>
+    <div class="row"><label for="rules">Aturan</label><label class="pick" for="guide">Pilih aturan<input id="guide" type="file" accept=".txt,.md" aria-label="Pilih aturan"></label></div>
+    <textarea id="rules" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Wajib: Metode&#10;Maksimal 1500 kata&#10;Tanpa spasi ganda"></textarea>
+    <details id="help"><summary>Pola aturan Indonesia dan Inggris</summary>
+    <p>Tulis satu aturan per baris. Maksimal 40 baris, 200 karakter per baris. Hanya aturan di kotak ini yang digunakan.</p>
+    <p>Wajib: Metode / Required: Methods<br>Dilarang: Sampul / Forbidden: Cover<br>Minimal 50 kata / Minimum 50 words<br>Maksimal 1500 kata / Maximum 1500 words<br>Judul maksimal 20 kata / Title maximum 20 words<br>Anggaran konsisten / Consistent budget<br>Tanpa spasi ganda / No double spaces</p>
+    <p>Anggaran memakai dua baris atau lebih seperti Total anggaran: Rp2.000.000 pada periode yang sama. Judul berarti baris pertama yang berisi teks.</p></details>
+  </section>
+</div>
+<div class="limits">TXT atau MD · UTF-8 · 400 kB per berkas · 100.000 karakter per naskah</div>
+<nav><button class="primary" id="audit">Periksa aturan</button><button id="cite">Cocokkan sitasi</button></nav>
+<details id="comparison"><summary>Bandingkan dengan naskah B</summary>
+  <div class="row"><label for="other">Naskah B</label><label class="pick" for="fileB">Pilih berkas B<input id="fileB" type="file" accept=".txt,.md" aria-label="Pilih berkas B"></label></div>
+  <textarea id="other" autocomplete="off" spellcheck="false" placeholder="Kode tender: A17"></textarea>
+  <label for="fields">Label yang ingin dibandingkan</label>
+  <input type="text" id="fields" autocomplete="off" placeholder="Kode tender, Mata uang">
+  <p>Gunakan format Label: Nilai pada kedua naskah. Nilai dibandingkan persis setelah spasi tepi dibuang.</p>
+  <button id="compare">Bandingkan nilai</button>
+</details>
+<div id="result" tabindex="-1" role="status" aria-live="polite"></div>
+<footer><b>Esc</b> membersihkan sesi. Tampilan disembunyikan saat tab tidak terlihat. Sesi dibersihkan setelah 10 menit tanpa aktivitas. Gunakan data contoh selama uji coba. Kontrol ini tidak membatasi akses perangkat, papan klip, atau tangkapan layar.</footer>
+</main>
+</body></html>

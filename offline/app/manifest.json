@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "DocLens Offline",
+  "version": "0.2.0",
+  "description": "Audit teks berdasarkan aturan lokal, tanpa konektor AI. Pratinjau untuk pengujian.",
+  "action": { "default_title": "Buka DocLens Offline" },
+  "background": { "service_worker": "open.js" },
+  "permissions": [],
+  "host_permissions": [],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'"
+  }
+}
+

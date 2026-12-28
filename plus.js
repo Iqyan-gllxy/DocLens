@@ -41,7 +41,7 @@ $("export").onclick=()=>{
 }
 $("cite").onclick=()=>{
  const r=Lens.citations(doc.value)
- $("extra").textContent=r.found+(en?" unique citations • ":" sitasi unik • ")+r.references+(en?" references parsed (author, year)\n":" referensi terbaca (pola Nama, Tahun)\n")+r.issues.map(t=>(en?"Line ":"Baris ")+t.line+" · "+t.key+" · "+(en?(t.message.startsWith("Referensi")?"Unmatched citation":"Unmatched reference"):t.message)).join("\n")
+ $("extra").textContent=r.found+(en?" unique citations • ":" sitasi unik • ")+r.references+(en?" references parsed (author, year)\n":" referensi terbaca (pola Nama, Tahun)\n")+r.issues.map(t=>(en?"Line ":"Baris ")+t.line+" · "+t.key+" · "+(t.firstLine?(en?"Ambiguous author-year key":"Nama dan tahun ganda"):en?(t.message.startsWith("Referensi")?"Unmatched citation":"Unmatched reference"):t.message)).join("\n")
 }
 $("doi").onclick=async()=>{
  const text=doc.value

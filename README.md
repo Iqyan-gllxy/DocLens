@@ -2,11 +2,24 @@
 
 Review reports, proposals and other documents against your own requirements. Compare identifiers across two files, find missing sections, check citations and inspect the evidence before making changes.
 
-**1.0.0-rc.2 · Browser preview** · [Download the complete ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-1.0.0-rc.2.zip)
+## Choose the right package
+
+| Edition | Get started | Data boundary |
+| --- | --- | --- |
+| **Offline 0.2.0** | [Download Offline](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-Offline-0.2.0.zip) · [Installation and limits](offline/README.md) | Standalone TXT and Markdown extension. No AI or MCP. Extract and load only the app folder. |
+| **Connected browser 1.0.0-rc.4** | [Download Connected](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-1.0.0-rc.4.zip) | PDF and DOCX text extraction, Word export, optional Crossref and OpenAI requests. |
+| **AI assistant 1.0.0-rc.4** | [Desktop plugins and prompt-only option](#ai-install) | The host assistant receives submitted data. Install separately. |
+
+[Release notes and test scope](RELEASE-rc4.md) · [Package checksums](dist/SHA256SUMS.txt)
+
+Offline is a separate preview. Installing it does not revoke other plugins or prevent software on your device from accessing the screen. The instructions below describe Connected unless otherwise stated.
+
+<a id="ai-install"></a>
+
 
 English and Indonesian interfaces and rules are available. Choose the language before loading files because switching pages resets the editor. Rules and field comparisons run locally. AI questions and Crossref lookups are optional.
 
-## Try a cross-document review
+## Try a cross-document review in Connected
 
 Select **Procurement** and click **Try industry example**. The sample omits the Deliverables section and contains a spacing error. Click **Compare fields** to see that the tender ID differs between the two documents, with line numbers for each value.
 
@@ -14,7 +27,9 @@ The ten editable examples cover research papers, business plans, financial repor
 
 To compare your own documents, import or paste A and B. Choose up to 40 comma-separated labels such as `Project ID, Currency`. Write each field on a separate line as `Currency: EUR`. Labels ignore case and normalize whitespace. Values are compared literally after trimming. Missing and repeated fields require review. There is no currency conversion or semantic comparison. The MCP tool `compare_documents` accepts `left`, `right` and `labels` as strings.
 
-## Use DocLens with an AI assistant
+<a id="ai-install"></a>
+
+## Use DocLens with an AI assistant · 1.0.0-rc.4
 
 Choose one package for your client. These are experimental community builds. Review the source before installing. The browser extension ZIP is a separate product.
 
@@ -43,9 +58,9 @@ The four read-only tools are extract_guidelines, audit_document, compare_documen
 
 [ChatGPT plugins](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) · [Agent Plugins](https://developers.openai.com/plugins/build/plugins) · [Claude connectors](https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors)
 
-## Quick start
+## Connected browser quick start
 
-Extract the complete ZIP linked above. If you cloned the repository or downloaded GitHub’s **Source code** archive, run `node setup.js` from the project directory with Node.js 24. It downloads PDF.js and fflate and verifies their checksums. The complete ZIP already includes both libraries and their licenses in `vendor/`.
+Extract the Connected ZIP linked above. If you cloned the repository or downloaded GitHub’s **Source code** archive, run `node setup.js` from the project directory with Node.js 24. It downloads PDF.js and fflate and verifies their checksums. The complete ZIP already includes both libraries and their licenses in `vendor/`.
 
 | Mode | How to start |
 | --- | --- |

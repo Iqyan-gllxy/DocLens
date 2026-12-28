@@ -1,0 +1,36 @@
+1. PASS Package allowlist
+2. PASS No extra manifest capabilities
+3. PASS CSP denies connections, forms, framing and remote code
+4. PASS No listed network, persistent storage, messaging or dynamic-code tokens
+5. PASS Only bundled scripts and styles
+6. PASS Untrusted synthetic click ignored
+7. PASS Three sample findings
+8. PASS Comparison excludes field values
+9. PASS Local citation matching
+10. PASS Unsupported instructions require manual review
+11. PASS Clear removes fields and findings
+12. PASS UTF-8 import
+13. PASS Rejected input x.pdf / 4
+14. PASS Rejected input x.docx / 4
+15. PASS Rejected input x.txt / 400001
+16. PASS Rejected input x.md / 3
+17. PASS Rejected input x.txt / 1
+18. PASS Cleared session ignores pending file
+19. PASS Escape clears fields
+20. PASS Page exit clears fields
+21. PASS Simulated inactivity clears fields
+22. PASS Separate file pickers and no value echo
+23. PASS Rule positions survive duplicates and blank lines
+24. PASS Reports omit rule and document contents
+25. PASS Oversized rule list rejected
+26. PASS Hide covers form
+27. PASS Focus alone does not restore text
+28. PASS Resume before timeout
+29. PASS Delayed timeout cannot revive expired session
+30. PASS Clear while covered
+31. PASS Newer file wins over slow read
+32. PASS Edit cancels pending read
+33. PASS Unreadable total is manual review
+34. PASS Visible truncation beyond 50 findings
+35. PASS Page restoration clears all inputs
+Passed: 35 checks. Static scan and simulated DOM only.
