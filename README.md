@@ -6,8 +6,8 @@ Review reports, proposals and other documents against your own requirements. Com
 
 | Edition | Get started | Data boundary |
 | --- | --- | --- |
-| **Offline 0.2.0** | [Download Offline](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-Offline-0.2.0.zip) · [Installation and limits](offline/README.md) | Standalone TXT and Markdown extension. No AI or MCP. Extract and load only the app folder. |
-| **Connected browser 1.0.0-rc.4** | [Download Connected](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-1.0.0-rc.4.zip) | PDF and DOCX text extraction, Word export, optional Crossref and OpenAI requests. |
+| **Offline 0.2.0** | [Download Offline](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-Offline-0.2.0.zip) · [Installation and limits](offline/README.md) | Standalone TXT and Markdown extension. No AI or MCP. Extract and load only the app folder. |
+| **Connected browser 1.0.0-rc.4** | [Download Connected](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-1.0.0-rc.4.zip) | PDF and DOCX text extraction, Word export, optional Crossref and OpenAI requests. |
 | **AI assistant 1.0.0-rc.4** | [Desktop plugins and prompt-only option](#ai-install) | The host assistant receives submitted data. Install separately. |
 
 [Release notes and test scope](RELEASE-rc4.md) · [Package checksums](dist/SHA256SUMS.txt)
@@ -35,9 +35,9 @@ Choose one package for your client. These are experimental community builds. Rev
 
 | Client | Download and setup |
 | --- | --- |
-| ChatGPT Desktop or a compatible Agent Plugins host | [Desktop plugin ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-ChatGPT-Desktop.zip) · Install Node.js 24 on PATH. Where available, use Plugins → Add ZIP file, then open the plugin on desktop. Local tools do not run on the web. |
-| Claude Desktop | [Desktop extension (.mcpb)](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-Claude.mcpb) · Open the downloaded file in Claude Desktop, inspect permissions and install if permitted. Unsigned extensions may be blocked by policy. |
-| ChatGPT web with ZIP import | [Review skill ZIP](https://github.com/Iqyan-gllxy/DocLens/raw/main/dist/DocLens-Review.zip) · Import through Plugins → Add ZIP file where supported. Instructions only. No local rule engine. |
+| ChatGPT Desktop or a compatible Agent Plugins host | [Desktop plugin ZIP](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-ChatGPT-Desktop.zip) · Install Node.js 24 on PATH. Where available, use Plugins → Add ZIP file, then open the plugin on desktop. Local tools do not run on the web. |
+| Claude Desktop | [Desktop extension (.mcpb)](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-Claude.mcpb) · Open the downloaded file in Claude Desktop, inspect permissions and install if permitted. Unsigned extensions may be blocked by policy. |
+| ChatGPT web with ZIP import | [Review skill ZIP](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-Review.zip) · Import through Plugins → Add ZIP file where supported. Instructions only. No local rule engine. |
 | Other chat clients | [Review instructions](ai/SKILL.md) · Use as a prompt. For local MCP clients, extract the Desktop ZIP and configure Node with an absolute path to server.js as shown below. |
 
 For Claude Desktop manual configuration or other clients using mcpServers, merge this entry into the existing settings. Replace the path. Avoid installing twice.
