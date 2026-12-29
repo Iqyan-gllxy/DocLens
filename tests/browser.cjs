@@ -25,13 +25,14 @@ async function exercise(ext,isOffline){
   executablePath:process.env.CHROMIUM||undefined,headless:true,channel:"chromium",ignoreDefaultArgs:["--disable-extensions"],
   args:["--disable-extensions-except="+ext,"--load-extension="+ext]
  })
+ const tmp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"doclens-inputs-"))
  try{
   const worker=ctx.serviceWorkers()[0]||await ctx.waitForEvent("serviceworker",{timeout:8000})
   const page=await ctx.newPage()
   page.setDefaultTimeout(3500)
   const origin=worker.url().replace(/open\.js$/,"")
   const errors=[],requests=[]
-  page.on("pageerror",e=>errors.push(String(e)))
+  page.on("pageerror",e=>{errors.push(String(e));console.error("Page error",e.message)})
   page.on("console",e=>{if(e.type()==="error")errors.push(e.text().slice(0,150))})
   page.on("dialog",d=>d.accept())
   page.on("request",r=>{if(/^https?:/.test(r.url()))requests.push(r.url())})
@@ -39,7 +40,12 @@ async function exercise(ext,isOffline){
   const get=id=>page.locator("#"+id)
   const click=id=>get(id).click()
   const has=async(id,text)=>page.waitForFunction(([id,s])=>document.getElementById(id).textContent.includes(s),[id,text])
-  const upload=(id,f)=>get(id).setInputFiles(f)
+  // Use native paths so Chromium fires trusted change events, required by Offline.
+  const upload=async(id,f)=>{
+   const file=typeof f==="string"?f:path.join(tmp,f.name)
+   if(typeof f!=="string")fs.writeFileSync(file,f.buffer)
+   await get(id).setInputFiles(file)
+  }
   await page.goto(origin+"index.html")
   if(isOffline){
    await click("demo");await click("audit");await has("result","3 temuan")
@@ -112,6 +118,6 @@ async function exercise(ext,isOffline){
   assert.deepEqual(requests,[])
   assert.deepEqual(errors,[])
   console.log(isOffline?"Offline":"Connected","Chromium flow passed")
- }finally{await ctx.close()}
+ }finally{await ctx.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }
 exercise(offline,true).then(()=>exercise(root,false)).catch(e=>{console.error(e);process.exitCode=1})
