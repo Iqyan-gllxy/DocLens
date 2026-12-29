@@ -1,7 +1,7 @@
 "use strict"
 const {audit,compareFields}=require("./core")
 const {extract,citations}=require("./lens")
-const version="1.0.0-rc.4"
+const version="1.0.0-rc.5"
 const text=(maxLength=500000)=>({type:"string",minLength:1,maxLength})
 const tools=[],handlers=new Map()
 function register(name,title,description,properties,handler){
@@ -15,8 +15,7 @@ function register(name,title,description,properties,handler){
  return handler(args)
  })
 }
-register("audit_document","Audit document","Check supplied text against explicit rules, one per line. English: Required: Heading, Forbidden: Heading, Maximum N words, Minimum N words, Title maximum N words, No double spaces, Consistent budget (IDR only). Indonesian: Wajib: Judul, Dilarang: Judul, Maksimal N kata, Minimal N kata, Anggaran konsisten, Tanpa spasi ganda. Keep untested rules separate.",{documentText:text(),guidelines:text(20000)},({documentText,guidelines})=>{
- if(guidelines.split(/\r\n?|\n/).length>100)throw Error("Use batches of up to 100 rules.")
+register("audit_document","Audit document","Check supplied text against explicit rules, one per line. English: Required field: ID, Order: Methods > Results, Required: Heading, Forbidden: Heading, Maximum N words, Minimum N words, Title maximum N words, No double spaces, Consistent budget (IDR only). Indonesian: Kolom wajib: ID, Urutan: Metode > Hasil, Wajib: Judul, Dilarang: Judul, Maksimal N kata, Minimal N kata, Anggaran konsisten, Tanpa spasi ganda. Keep untested rules separate.",{documentText:text(),guidelines:text(20000)},({documentText,guidelines})=>{
  return audit(documentText,guidelines,"en")
 })
 register("compare_documents","Compare fields","Compare Label: Value lines between two texts. Use up to 40 comma-separated labels. Exact values only. Report missing and ambiguous fields.",{left:text(),right:text(),labels:text(2000)},({left,right,labels})=>compareFields(left,right,labels))
@@ -25,6 +24,20 @@ register("extract_guidelines","Extract candidate rules","Extract candidate Engli
  return {pageBreaksProvided:pages.length>1,total:rows.length,candidates:rows.slice(0,100),truncated:rows.length>100}
 })
 register("check_citations","Check author-year citations","Match parenthetical citations such as (Putra, 2020) with entries under References or Daftar Pustaka. No external lookups. Does not verify the truth of claims.",{documentText:text()},({documentText})=>citations(documentText))
+register("review_summary","Summarize review without excerpts",
+ "Check rules and author-year citations locally. Return counts, issue codes and line numbers only, up to 50 items per category. Use audit_document for excerpts. The host still receives your input.",
+ {documentText:text(),guidelines:text(20000)},({documentText,guidelines})=>{
+  const a=audit(documentText,guidelines,"en"), c=citations(documentText)
+  return {
+   words:a.words,checked:a.checked.length,duplicates:a.duplicates.length,
+   totalFindings:a.totalFindings,manualCount:a.unknown.length,
+   findings:a.results.slice(0,50).map(({code,line,ruleLine})=>({code,line,ruleLine})),
+   manual:a.unknown.slice(0,50).map(t=>t.ruleLine),
+   citations:{found:c.found,references:c.references,hasBibliography:c.hasBibliography,
+    issues:c.issues.length,lines:c.issues.slice(0,50).map(t=>t.line)},
+   truncated:a.truncated||Math.max(a.totalFindings,a.unknown.length,c.issues.length)>50
+  }
+ })
 function handle(request){
  const {id,method,params}=request||{}
  if(id===undefined)return
@@ -47,8 +60,39 @@ function handle(request){
  }
  return {...base,result}
 }
-if(require.main===module)require("node:readline").createInterface({input:process.stdin}).on("line",line=>{
- try{const reply=handle(JSON.parse(line));if(reply)console.log(JSON.stringify(reply))}
+function processLine(line){
+ if(!line.trim())return
+ try{const data=JSON.parse(line)
+ if(!data||data.jsonrpc!=="2.0"||typeof data.method!=="string"||
+    (data.id!==undefined&&data.id!==null&&!["number","string"].includes(typeof data.id))){
+  console.log(JSON.stringify({jsonrpc:"2.0",id:null,error:{code:-32600,message:"Invalid request"}}))
+  return
+ }
+ const reply=handle(data);if(reply)console.log(JSON.stringify(reply))}
  catch{console.log(JSON.stringify({jsonrpc:"2.0",id:null,error:{code:-32700,message:"Invalid JSON"}}))}
-})
+}
+// Limit buffering before parsing. Resume on the next message after an oversized line.
+if(require.main===module){
+ let pending="",discard=false
+ process.stdin.setEncoding("utf8")
+ process.stdin.on("data",chunk=>{
+  let start=0
+  while(start<chunk.length){
+   const end=chunk.indexOf("\n",start)
+   const part=chunk.slice(start,end<0?chunk.length:end)
+   if(!discard&&pending.length+part.length>6200000){
+    discard=true
+    pending=""
+    console.log(JSON.stringify({jsonrpc:"2.0",id:null,error:{code:-32600,message:"Request too large"}}))
+   }
+   if(!discard)pending+=part
+   if(end<0)break
+   if(!discard)processLine(pending)
+   pending=""
+   discard=false
+   start=end+1
+  }
+ })
+ process.stdin.on("end",()=>{if(pending)processLine(pending)})
+}
 module.exports=handle

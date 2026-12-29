@@ -6,16 +6,13 @@ Review reports, proposals and other documents against your own requirements. Com
 
 | Edition | Get started | Data boundary |
 | --- | --- | --- |
-| **Offline 0.2.0** | [Download Offline](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-Offline-0.2.0.zip) · [Installation and limits](offline/README.md) | Standalone TXT and Markdown extension. No AI or MCP. Extract and load only the app folder. |
-| **Connected browser 1.0.0-rc.4** | [Download Connected](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-1.0.0-rc.4.zip) | PDF and DOCX text extraction, Word export, optional Crossref and OpenAI requests. |
-| **AI assistant 1.0.0-rc.4** | [Desktop plugins and prompt-only option](#ai-install) | The host assistant receives submitted data. Install separately. |
+| **Offline 0.3.0** | [Download Offline](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-Offline-0.3.0.zip) · [Installation and limits](offline/README.md) | Standalone TXT and Markdown extension. No AI or MCP. Extract and load only the app folder. |
+| **Connected browser 1.0.0-rc.5** | [Download Connected](https://github.com/iqyanrosyadi/DocLens/raw/main/dist/DocLens-1.0.0-rc.5.zip) | PDF and DOCX text extraction, Word export, optional Crossref and OpenAI requests. |
+| **AI assistant 1.0.0-rc.5** | [Desktop plugins and prompt-only option](#ai-install) | The host assistant receives submitted data. Install separately. |
 
-[Release notes and test scope](RELEASE-rc4.md) · [Package checksums](dist/SHA256SUMS.txt)
+[Release notes and test scope](RELEASE-rc5.md) · [Package checksums](dist/SHA256SUMS.txt)
 
 Offline is a separate preview. Installing it does not revoke other plugins or prevent software on your device from accessing the screen. The instructions below describe Connected unless otherwise stated.
-
-<a id="ai-install"></a>
-
 
 English and Indonesian interfaces and rules are available. Choose the language before loading files because switching pages resets the editor. Rules and field comparisons run locally. AI questions and Crossref lookups are optional.
 
@@ -29,7 +26,7 @@ To compare your own documents, import or paste A and B. Choose up to 40 comma-se
 
 <a id="ai-install"></a>
 
-## Use DocLens with an AI assistant · 1.0.0-rc.4
+## Use DocLens with an AI assistant · 1.0.0-rc.5
 
 Choose one package for your client. These are experimental community builds. Review the source before installing. The browser extension ZIP is a separate product.
 
@@ -52,15 +49,15 @@ For Claude Desktop manual configuration or other clients using mcpServers, merge
 
 Expect a tool call reporting different values on line 1. An answer without a tool call does not verify installation.
 
-The four read-only tools are extract_guidelines, audit_document, compare_documents and check_citations. They process supplied text and make no network requests. The host AI may process the same content under its own policies. Keep confidential documents in the standalone local app if sharing is not authorized. No hosted MCP endpoint is provided. Web connectors requiring a remote URL cannot use these local packages.
+The five read-only tools are `review_summary`, `extract_guidelines`, `audit_document`, `compare_documents` and `check_citations`. For a concise first pass, give `review_summary` the same documentText and guidelines as audit_document. It returns counts, issue codes and locations without excerpts. They process supplied text and make no network requests. The host AI may process the same content under its own policies. Keep confidential documents in the standalone local app if sharing is not authorized. No hosted MCP endpoint is provided. Web connectors requiring a remote URL cannot use these local packages.
 
-**Build and verification** · After node setup.js, run node package-ai.js to build and exercise the packages. The --pack-only option skips child-process tests. The preview manifests passed schema checks. Both extracted server payloads passed stdio initialization, discovery, all four tool calls and invalid-input checks. Native client installation remains unverified. ZIP import depends on client, plan and workspace permissions.
+**Build and verification** · After node setup.js, run node package-ai.js to build and exercise the packages. The --pack-only option skips child-process tests. Both extracted server payloads passed stdio initialization, discovery, all five tool calls and invalid-input checks. Native client installation remains unverified. ZIP import depends on client, plan and workspace permissions.
 
 [ChatGPT plugins](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) · [Agent Plugins](https://developers.openai.com/plugins/build/plugins) · [Claude connectors](https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors)
 
 ## Connected browser quick start
 
-Extract the Connected ZIP linked above. If you cloned the repository or downloaded GitHub’s **Source code** archive, run `node setup.js` from the project directory with Node.js 24. It downloads PDF.js and fflate and verifies their checksums. The complete ZIP already includes both libraries and their licenses in `vendor/`.
+Extract the Connected ZIP linked above. If you cloned the repository or downloaded GitHub’s **Source code** archive, run `python3 restore-vendor.py` from the project directory. This extracts PDF.js and fflate from the checked-in ZIP and checks each library against pins.json. Alternatively, `node setup.js` downloads and verifies the same files with Node.js 24. The complete ZIP already includes both libraries and their licenses in `vendor/`.
 
 | Mode | How to start |
 | --- | --- |
@@ -75,10 +72,10 @@ Extract the Connected ZIP linked above. If you cloned the repository or download
 
 ### Check your own document
 
-1. Under **Pedoman** (Guidelines), upload the guidelines for a single submission category. This replaces the sample rules.
-2. Open **Kutipan dan nomor halaman** (Excerpts and page numbers). Review the suggested rules against the original and edit them as needed. Some requirements need manual review and others may be missed entirely.
+1. Choose **Import guidelines** (Impor pedoman) and upload the guidelines for a single submission category. This replaces the sample rules.
+2. Open **Kutipan dan halaman pedoman** (Excerpts and page numbers). Review the suggested rules against the original and edit them as needed. Some requirements need manual review and others may be missed entirely.
 3. Under **Naskah** (Manuscript), import or paste your text. Check the reading order and line breaks, especially around tables.
-4. Click **Periksa dokumen** (Check document). Run citation and DOI checks separately. The JSON report covers rule checks only.
+4. Click **Periksa dokumen** (Check document). Run citation and DOI checks separately. Download JSON includes the latest local audit, citations and field comparison if performed. Summary TXT omits rule texts, quotes and field values. Online results are separate. Use Clear session to discard inputs and results. This does not delete downloads or erase RAM.
 
 **Keep your original document.** Smart Fix removes repeated spaces between words in the editor. **Ekspor Word baru** creates a new text-only DOCX with separate paragraphs. It does not preserve the original layout, images, or styles.
 
@@ -88,6 +85,8 @@ Enter one rule per line. English example followed by the Indonesian equivalent.
 
 ```text
 Required: Pendahuluan
+Required field: ID
+Order: Pendahuluan > Metode > Hasil
 Forbidden: Sampul
 Title maximum 20 words
 Minimum 50 words
@@ -98,6 +97,8 @@ No double spaces
 
 ```text
 Wajib: Pendahuluan
+Kolom wajib: ID
+Urutan: Pendahuluan > Metode > Hasil
 Dilarang: Sampul
 Judul maksimal 20 kata
 Minimal 50 kata
@@ -108,6 +109,8 @@ Tanpa spasi ganda
 
 | Rule | What DocLens checks |
 | --- | --- |
+| Kolom wajib / Required field | One nonempty Label: Value line. Check duplicate labels manually. |
+| Urutan / Order | First occurrence of each of 2–20 distinct headings, in order. |
 | Wajib / Dilarang | Whether a required or prohibited heading appears on its own line. |
 | Judul maksimal | The word limit for the first nonempty line, treated as the title. |
 | Minimal / Maksimal | Word count across the entire document, including headings. Enter limits without thousands separators. Counts may differ from Word. |
@@ -123,15 +126,15 @@ The budget check does not sum line items. Confirm that totals refer to the same 
 | Text-based PDF, DOCX, Markdown, plain text | 20 MB per file |
 | PDF | 500 pages, no OCR |
 | DOCX | 12 MB for the main document XML |
-| Manuscript / rules | 500,000 / 20,000 characters |
+| Manuscript / rules | 500,000 / 20,000 characters, up to 100 nonempty rules |
 
 DocLens reads the main DOCX paragraphs. Tables may split across lines. Finding locations refer to editor lines. Margin and font checks are unavailable. If import fails, paste the text manually.
 
 ## Citations, AI, and privacy
 
-- **Local citation matching** compares patterns such as `(Putra, 2020)` with entries such as `Putra, A. (2020)` under `Daftar Pustaka`. Other citation styles may produce false matches or omissions.
-- **Crossref** receives up to ten DOI identifiers when you click **Kirim DOI ke Crossref**. Compare the returned titles with your bibliography. A registered DOI alone cannot confirm that a paper supports a claim.
-- **Tanya pedoman** (Ask about guidelines) uses keyword retrieval to select up to six excerpts. When you click Send, DocLens sends those excerpts and your question to OpenAI using your own API key. Charges may apply. Verify each answer against the original pages.
+- **Local citation matching** compares patterns such as `(Putra, 2020)` or `(Putra & Dewi, 2020)` with entries such as `Putra, A. (2020)` under `Daftar Pustaka`. Other citation styles may produce false matches or omissions.
+- **Crossref** receives up to ten DOI identifiers after you preview the list and click **Kirim ke Crossref** in Optional online tools. Compare the returned titles with your bibliography. A registered DOI alone cannot confirm that a paper supports a claim.
+- **Tanya pedoman** (Ask about guidelines) uses keyword retrieval to select up to six excerpts. Review the preview first. When you click Send to OpenAI, DocLens sends those excerpts and your question to OpenAI using your own API key. Charges may apply. Verify each answer against the original pages.
 - Use a trusted local copy. Keep keys out of source files and review exported JSON for sensitive excerpts before sharing. Only send material you have permission to share.
 
 ## Codex and MCP
@@ -158,7 +161,7 @@ The task pane loads Office.js from Microsoft, reads the active document, and run
 
 ## Tests and evidence
 
-After setup, run these commands from the project directory. No npm install is required.
+From a source checkout, run `python3 restore-vendor.py` then `node verify.cjs` to rebuild and test all five packages. See [release notes](RELEASE-rc5.md) for coverage, limits and browser testing. For a quick check after setup, run these commands from the project directory. No npm install is required.
 
 ```sh
 node test.js
@@ -174,9 +177,9 @@ To test PDF extraction in Node, pass a PDF path to `node integration.js`. This t
 | Bilingual fixtures | 120 generated texts (10 profiles × 2 languages × 6 variations), 600 rule decisions. 140 expected findings and 460 negatives, all matched. All 140 findings included rule, location, evidence and action. These variations share templates with the app and do not measure real-world accuracy. |
 | Public technical documents | Run `node universal.js --public` to fetch RFCs from rfc-editor.org. [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.txt) and [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.txt) passed three heading checks each. RFC 9110 exceeded the 500,000 character limit and was rejected. |
 | Rule regression suite | 49 of 49 synthetic cases passed after fixes. The same 25 positive and 24 negative cases were used during development. These results do not estimate accuracy on unseen documents. |
-| Browser | The example produced four findings, three after spacing correction, and four after undo. |
+| Simulated UI | The example produced four findings, three after spacing correction, and four after undo. |
 | [2026 PKM guidelines (rc.1)](https://simbelmawa.kemdiktisaintek.go.id/portal/wp-content/uploads/2026/03/PANDUAN-PKM-2026_versi_full.pdf) | The browser loaded 411 pages. Of 622 candidate lines, 13 matched automatic patterns before deduplication. This measures pattern coverage only. |
-| Integration | Tests cover rule extraction, retrieval, citations, exported DOCX XML, and a simulated AI response. Crossref was also checked with DOI `10.1038/nature12373`. |
+| Integration | Tests cover rule extraction, retrieval, citations, exported DOCX XML, and a simulated AI response. In an earlier release, Crossref was also checked with DOI `10.1038/nature12373`. |
 
 `baseline.json` and `benchmark.json` record results before and after parser fixes. Each text–rule pair receives one binary decision. An unchecked positive counts as a missed finding. Evidence checks measure whether the rule, location, description, and suggested action are present. They do not establish factual correctness.
 
@@ -191,8 +194,6 @@ Run `node evaluate.js path/to/private-results.json` with a private JSON array ou
 The targets are a **60% reduction in review time**, **40% fewer revision rounds**, and a **mean System Usability Scale score of 80/100**. These are goals, not measured outcomes.
 
 For each reduction, divide the difference between manual and assisted means by the positive manual mean and multiply by 100. For SUS, subtract 1 from each odd-numbered response and subtract each even-numbered response from 5. Sum the adjusted values and multiply by 2.5. Keep simulated data separate from participant results.
-
-
 
 ## License
 

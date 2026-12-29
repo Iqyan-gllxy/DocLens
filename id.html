@@ -1,16 +1,83 @@
-<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DocLens • Audit dokumen</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#f3f5f3;color:#163833;font:16px/1.55 system-ui}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b{font-size:23px;letter-spacing:-1px}small{color:#427367}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-1.7px;margin:40px 0 0}p{margin:6px 0 18px}main{display:grid;grid-template-columns:3fr 2fr;gap:18px}section,article{background:white;border:1px solid #dae2df;padding:20px;border-radius:16px}textarea{display:block;border:0;background:#f6f8f7;color:inherit;width:100%;height:240px;padding:15px;margin:12px 0;border-radius:8px;resize:vertical;font:15px/1.65 system-ui}button{background:white;color:inherit;border:1px solid #b9ccc6;padding:11px 16px;border-radius:10px;cursor:pointer;font:bold 14px system-ui}button:hover{border-color:#147c65}#run{background:#09634e;color:white}nav,article{margin:16px 0}article{border-left:5px solid #cc733f;white-space:pre-wrap;overflow-wrap:anywhere}input{max-width:100%}summary{cursor:pointer}button:disabled{opacity:.45} @media(max-width:760px){main{grid-template-columns:1fr}}
-</style>
-<header><a href=index.html>English</a><b>◈ DocLens</b><small>Lokal • AI dan Crossref opsional</small><button id=demo>Isi contoh</button></header>
-<h1>Periksa sebelum dikirim.</h1><p>Bandingkan teks dengan aturanmu. Dokumen asli tetap utuh.</p>
-<section><strong>Pedoman</strong> &nbsp; <input type=file id=guide accept=".txt,.md,.pdf,.docx" aria-label="Pilih pedoman"><p id=summary>Pilih pedoman untuk mengganti aturan contoh. Cek cakupan setiap syarat sebelum audit.</p><details><summary>Kutipan dan nomor halaman</summary><pre id=quotes style="white-space:pre-wrap;max-height:250px;overflow:auto"></pre></details><details><summary>Tanya pedoman dengan AI</summary><input id=key type=password autocomplete=off placeholder="OpenAI API key"><input id=query value="Ekstrak aturan wajib, maksimal dan minimal"><button id=ask>Kirim pertanyaan dan 6 cuplikan ke OpenAI</button><p id=answer style="white-space:pre-wrap"></p></details></section><br><nav><select id=profile aria-label="Template" style="padding:10px;border-radius:10px"></select><button id=load>Muat contoh bidang</button></nav><main><section><label for=doc><strong>01 &nbsp; Naskah</strong></label><textarea id=doc placeholder="Tempel naskah di sini. Pisahkan setiap judul bagian pada baris tersendiri."></textarea><input type=file id=file accept=".txt,.md,.docx,.pdf" aria-label="Pilih naskah"><br><small>PDF teks, TXT, MD atau DOCX hingga 20 MB • teks utama saja</small></section>
-<section><label for=rules><strong>02 &nbsp; Aturan pemeriksaan</strong></label><textarea id=rules>Wajib: Pendahuluan
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; connect-src 'self' https://api.openai.com https://api.crossref.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DocLens · Audit dokumen</title>
+<link rel="stylesheet" href="style.css">
+<body spellcheck="false">
+<header>
+ <b><span class="icon" aria-hidden="true">◈</span> DocLens</b>
+ <nav><a id="lang" href="index.html">English</a>
+ <button id="clear">Bersihkan sesi</button></nav>
+</header>
+<div class="intro">
+ <div><small class="kicker">CONNECTED &nbsp; / &nbsp; AUDIT LOKAL</small>
+ <h1>Periksa sebelum dikirim.</h1>
+ <p>Periksa aturan secara lokal. Berkas aslimu tetap utuh.</p></div>
+ <button id="demo">Isi contoh</button>
+</div>
+<div class="toolbar">
+ <select id="profile" aria-label="Bidang"></select>
+ <button id="load">Muat contoh bidang</button>
+ <span class="spacer"></span>
+ <label class="pick">Impor pedoman<input type="file" id="guide" accept=".txt,.md,.docx,.pdf" aria-label="Impor pedoman"></label>
+</div>
+<p id="summary" role="status">Impor pedoman untuk menyusun aturan atau edit aturan di bawah.</p>
+<details id="sources" hidden><summary>Kutipan dan halaman pedoman</summary>
+<pre id="quotes"></pre></details>
+<main>
+ <section><div class="row"><label for="doc"><em>01</em>Naskah A</label>
+ <label class="pick">Pilih A<input type="file" id="file" accept=".txt,.md,.docx,.pdf" aria-label="Pilih A"></label></div>
+ <textarea id="doc" autocomplete="off" placeholder="Tempel teks di sini. Pisahkan setiap judul bagian pada baris tersendiri."></textarea>
+ <div class="row"><small>TXT, MD, PDF, DOCX · 20 MB</small><small id="count"></small></div>
+ <p id="fileStatus" role="status"></p></section>
+ <section><div class="row"><label for="rules"><em>02</em>Aturan</label>
+ <small id="ruleCount"></small></div>
+ <textarea autocomplete="off" id=rules>Wajib: Pendahuluan
 Wajib: Metode
 Dilarang: Sampul
 Maksimal 1500 kata
 Anggaran konsisten
-Tanpa spasi ganda</textarea><details><summary>Format aturan</summary>Gunakan pola contoh, satu aturan per baris. Batas bawah memakai “Minimal 100 kata”. Tulis 1500 tanpa titik. Untuk membandingkan nominal, tulis “Total anggaran: Rp1.000” pada baris tersendiri di tiap bagian. Judul dicocokkan persis, tanpa nomor bab. Ubah aturan contoh sesuai pedomanmu.</details></section></main>
-<nav><button id=run>Periksa dokumen →</button><button id=save disabled>Unduh laporan JSON</button><button id=fix disabled>Rapikan spasi di editor</button><button id=undo disabled>Urungkan</button><button id=export>Ekspor Word baru</button><button id=cite>Periksa sitasi</button><button id=doi>Kirim DOI ke Crossref</button></nav><p id=extra style="white-space:pre-wrap"></p>
-<div id=out aria-live=polite></div><script src="vendor/fflate.js"></script><script src="lens.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="plus.js"></script><section><strong>Bandingkan dokumen</strong><p>Gunakan Label: Nilai di kedua teks. Pisahkan label dengan koma.</p><input type=file id=second aria-label="Document B" accept=".txt,.pdf,.docx,.md"><textarea id=other aria-label="B" style="height:90px" placeholder="Project ID: 2026"></textarea><input id=fields aria-label="Labels" value="Project ID, Currency" style="padding:10px"><button id=compare>Bandingkan</button><pre id=diff style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live=polite></pre></section><script src="profiles.js"></script></html>
-
+Tanpa spasi ganda</textarea>
+ <details><summary>Cara menulis aturan</summary>
+ <p>Satu aturan per baris. Urutan memakai kemunculan pertama. Kolom wajib perlu satu baris Label: Nilai yang terisi.</p>
+ <pre>Wajib: Metode<br>Dilarang: Sampul<br>Urutan: Metode > Hasil<br>Kolom wajib: Kode tender<br>Judul maksimal 20 kata<br>Minimal 100 kata<br>Tanpa spasi ganda<br>Anggaran konsisten</pre>
+ <p>Bandingkan minimal dua total seperti Total anggaran: Rp5.000.</p></details></section>
+</main>
+<nav class="actions"><button class="primary" id="run">Periksa dokumen →</button>
+<button id="cite">Periksa sitasi</button>
+<button id="fix" disabled>Rapikan spasi</button><button id="undo" disabled>Urungkan</button>
+<button id="export">Ekspor Word baru</button></nav>
+<div id="out" role="status"></div>
+<div id="findings"></div>
+<pre id="extra" role="status"></pre>
+<section class="compare"><div class="row"><label for="other"><em>03</em>Bandingkan dengan naskah B</label>
+<label class="pick">Pilih B<input type="file" id="second" accept=".txt,.md,.docx,.pdf" aria-label="Pilih B"></label></div>
+<p>Tulis Label: Nilai di baris tersendiri pada kedua naskah. Pisahkan label dengan koma.</p>
+<textarea id="other" autocomplete="off" placeholder="Kode proyek: 2026"></textarea>
+<div class="toolbar"><input id="fields" autocomplete="off" aria-label="Label" value="Kode proyek, Mata uang">
+<button id="compare">Bandingkan</button></div>
+<p id="secondStatus" role="status"></p><pre id="diff" role="status"></pre></section>
+<div class="toolbar report"><strong>Laporan lokal</strong>
+<button id="save" disabled>Unduh JSON</button>
+<button id="brief" disabled>Ringkasan TXT</button>
+<small>JSON memuat bukti. TXT tanpa kutipan dan nilai kolom.</small></div>
+<details id="network"><summary>Alat daring opsional</summary>
+<p>Periksa data sebelum mengirim. Pengiriman perlu konfirmasi. Biaya API mungkin berlaku.</p>
+<button id="doi">Pratinjau DOI untuk Crossref</button>
+<h2>Tanya pedoman yang diimpor</h2>
+<label for="query">Pertanyaan</label><input id="query" maxlength="1000" autocomplete="off" value="Ekstrak aturan wajib, maksimal dan minimal">
+<button id="ask">Pratinjau pertanyaan dan kutipan</button>
+<div hidden id="confirmBox"><pre id="payload"></pre>
+<label id="keyLabel" for="key">OpenAI API key<input id="key" type="password" autocomplete="off"></label>
+<button id="send" class="primary"></button> <button id="cancel">Batal</button></div>
+<pre id="answer" role="status"></pre></details>
+<footer>Periksa sumber asli sebelum memakai hasil. Tanpa OCR. · DocLens 1.0.0-rc.5</footer>
+<script src="vendor/fflate.js"></script>
+<script src="lens.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="plus.js"></script>
+<script src="profiles.js"></script>
+</body></html>

@@ -32,5 +32,8 @@
 32. PASS Edit cancels pending read
 33. PASS Unreadable total is manual review
 34. PASS Visible truncation beyond 50 findings
-35. PASS Page restoration clears all inputs
-Passed: 35 checks. Static scan and simulated DOM only.
+35. PASS Order and blank field flagged
+36. PASS Repeated field requires manual review
+37. PASS Two-author citation
+38. PASS Page restoration clears all inputs
+Passed: 38 checks. Static scan and simulated DOM only.

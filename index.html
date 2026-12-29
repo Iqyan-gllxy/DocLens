@@ -1,16 +1,83 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DocLens • Universal AI Document Auditor</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#f3f5f3;color:#163833;font:16px/1.55 system-ui}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b{font-size:23px;letter-spacing:-1px}small{color:#427367}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-1.7px;margin:40px 0 0}p{margin:6px 0 18px}main{display:grid;grid-template-columns:3fr 2fr;gap:18px}section,article{background:white;border:1px solid #dae2df;padding:20px;border-radius:16px}textarea{display:block;border:0;background:#f6f8f7;color:inherit;width:100%;height:240px;padding:15px;margin:12px 0;border-radius:8px;resize:vertical;font:15px/1.65 system-ui}button{background:white;color:inherit;border:1px solid #b9ccc6;padding:11px 16px;border-radius:10px;cursor:pointer;font:bold 14px system-ui}button:hover{border-color:#147c65}#run{background:#09634e;color:white}nav,article{margin:16px 0}article{border-left:5px solid #cc733f;white-space:pre-wrap;overflow-wrap:anywhere}input{max-width:100%}summary{cursor:pointer}button:disabled{opacity:.45} @media(max-width:760px){main{grid-template-columns:1fr}}
-</style>
-<header><a href=id.html>Indonesia</a><b>◈ DocLens</b><small>Local checks · Optional AI and Crossref</small><button id=demo>Try sample</button></header>
-<h1>Review before you submit.</h1><p>Check a document against your own rules. Your original stays intact.</p>
-<section><strong>Guidelines</strong> &nbsp; <input type=file id=guide accept=".txt,.md,.pdf,.docx" aria-label="Select guidelines"><p id=summary>Import guidelines to replace the example rules. Review each requirement before running the audit.</p><details><summary>Excerpts and page numbers</summary><pre id=quotes style="white-space:pre-wrap;max-height:250px;overflow:auto"></pre></details><details><summary>Ask AI about the guidelines</summary><input id=key type=password autocomplete=off placeholder="OpenAI API key"><input id=query value="Find required sections and maximum or minimum word limits"><button id=ask>Send question and up to 6 excerpts to OpenAI</button><p id=answer style="white-space:pre-wrap"></p></details></section><br><nav><select id=profile aria-label="Template" style="padding:10px;border-radius:10px"></select><button id=load>Try industry example</button></nav><main><section><label for=doc><strong>01 &nbsp; Document A</strong></label><textarea id=doc placeholder="Paste text with each heading on a separate line."></textarea><input type=file id=file accept=".txt,.md,.docx,.pdf" aria-label="Select document"><br><small>Text PDF, TXT, MD or DOCX up to 20 MB · body text only</small></section>
-<section><label for=rules><strong>02 &nbsp; Rules</strong></label><textarea id=rules>Required: Introduction
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; connect-src 'self' https://api.openai.com https://api.crossref.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DocLens · Document review</title>
+<link rel="stylesheet" href="style.css">
+<body spellcheck="false">
+<header>
+ <b><span class="icon" aria-hidden="true">◈</span> DocLens</b>
+ <nav><a id="lang" href="id.html">Bahasa Indonesia</a>
+ <button id="clear">Clear session</button></nav>
+</header>
+<div class="intro">
+ <div><small class="kicker">CONNECTED &nbsp; / &nbsp; LOCAL REVIEW</small>
+ <h1>Review before you submit.</h1>
+ <p>Check your rules locally. Your original files stay intact.</p></div>
+ <button id="demo">Try sample</button>
+</div>
+<div class="toolbar">
+ <select id="profile" aria-label="Template"></select>
+ <button id="load">Try industry example</button>
+ <span class="spacer"></span>
+ <label class="pick">Import guidelines<input type="file" id="guide" accept=".txt,.md,.docx,.pdf" aria-label="Import guidelines"></label>
+</div>
+<p id="summary" role="status">Import a guide to suggest rules, or edit the rules below.</p>
+<details id="sources" hidden><summary>Guideline excerpts and page numbers</summary>
+<pre id="quotes"></pre></details>
+<main>
+ <section><div class="row"><label for="doc"><em>01</em>Document A</label>
+ <label class="pick">Choose A<input type="file" id="file" accept=".txt,.md,.docx,.pdf" aria-label="Choose A"></label></div>
+ <textarea id="doc" autocomplete="off" placeholder="Paste text here. Put each heading on its own line."></textarea>
+ <div class="row"><small>TXT, MD, PDF, DOCX · 20 MB</small><small id="count"></small></div>
+ <p id="fileStatus" role="status"></p></section>
+ <section><div class="row"><label for="rules"><em>02</em>Rules</label>
+ <small id="ruleCount"></small></div>
+ <textarea autocomplete="off" id=rules>Required: Introduction
 Required: Methods
 Forbidden: Cover
 Maximum 1500 words
 Consistent budget
-No double spaces</textarea><details><summary>Rule syntax</summary>One rule per line. Use Minimum 100 words, Title maximum 20 words or the examples above. Budget checks compare two or more lines such as Total budget: IDR 5000. Use Compare documents for other currencies. Review extracted rules before auditing.</details></section></main>
-<nav><button id=run>Run audit →</button><button id=save disabled>Download JSON</button><button id=fix disabled>Fix spacing</button><button id=undo disabled>Undo</button><button id=export>Export new DOCX</button><button id=cite>Check citations</button><button id=doi>Send DOIs to Crossref</button></nav><p id=extra style="white-space:pre-wrap"></p>
-<div id=out aria-live=polite></div><script src="vendor/fflate.js"></script><script src="lens.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="plus.js"></script><section><strong>Compare documents</strong><p>Use Label: Value lines in both documents. Separate labels with commas. Values are compared literally.</p><input type=file id=second aria-label="Document B" accept=".txt,.pdf,.docx,.md"><textarea id=other aria-label="B" style="height:90px" placeholder="Project ID: 2026"></textarea><input id=fields aria-label="Labels" value="Project ID, Currency" style="padding:10px"><button id=compare>Compare fields</button><pre id=diff style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live=polite></pre></section><script src="profiles.js"></script></html>
-
+No double spaces</textarea>
+ <details><summary>How to write rules</summary>
+ <p>One rule per line. Order uses first occurrences. A required field needs one nonempty Label: Value line.</p>
+ <pre>Required: Methods<br>Forbidden: Cover<br>Order: Methods > Results<br>Required field: Tender ID<br>Title maximum 20 words<br>Minimum 100 words<br>No double spaces<br>Consistent budget</pre>
+ <p>Compare at least two totals like Total budget: IDR 5000.</p></details></section>
+</main>
+<nav class="actions"><button class="primary" id="run">Run audit →</button>
+<button id="cite">Check citations</button>
+<button id="fix" disabled>Fix spacing</button><button id="undo" disabled>Undo</button>
+<button id="export">Export new DOCX</button></nav>
+<div id="out" role="status"></div>
+<div id="findings"></div>
+<pre id="extra" role="status"></pre>
+<section class="compare"><div class="row"><label for="other"><em>03</em>Compare with document B</label>
+<label class="pick">Choose B<input type="file" id="second" accept=".txt,.md,.docx,.pdf" aria-label="Choose B"></label></div>
+<p>Use Label: Value on a separate line in both documents. Separate labels with commas.</p>
+<textarea id="other" autocomplete="off" placeholder="Project ID: 2026"></textarea>
+<div class="toolbar"><input id="fields" autocomplete="off" aria-label="Labels" value="Project ID, Currency">
+<button id="compare">Compare fields</button></div>
+<p id="secondStatus" role="status"></p><pre id="diff" role="status"></pre></section>
+<div class="toolbar report"><strong>Local report</strong>
+<button id="save" disabled>Download JSON</button>
+<button id="brief" disabled>Summary TXT</button>
+<small>JSON includes evidence. TXT omits excerpts and values.</small></div>
+<details id="network"><summary>Optional online tools</summary>
+<p>Review the data first. Nothing is sent until you confirm. API charges may apply.</p>
+<button id="doi">Preview DOIs for Crossref</button>
+<h2>Ask about the imported guide</h2>
+<label for="query">Question</label><input id="query" maxlength="1000" autocomplete="off" value="Find required sections and maximum or minimum word limits">
+<button id="ask">Preview question and excerpts</button>
+<div hidden id="confirmBox"><pre id="payload"></pre>
+<label id="keyLabel" for="key">OpenAI API key<input id="key" type="password" autocomplete="off"></label>
+<button id="send" class="primary"></button> <button id="cancel">Cancel</button></div>
+<pre id="answer" role="status"></pre></details>
+<footer>Check the original source before relying on any result. No OCR. · DocLens 1.0.0-rc.5</footer>
+<script src="vendor/fflate.js"></script>
+<script src="lens.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="plus.js"></script>
+<script src="profiles.js"></script>
+</body></html>

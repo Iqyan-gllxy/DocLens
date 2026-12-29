@@ -15,32 +15,12 @@ function example(i,id){
  return {name:p[k],first:p[k+2],second:p[k+4],field:p[k+6],rules:[p[k+2],p[k+4]].map(h=>(id?"Wajib: ":"Required: ")+h).concat(id?["Dilarang: Draf","Maksimal 500 kata","Tanpa spasi ganda"]:["Forbidden: Draft","Maximum 500 words","No double spaces"]).join("\n")}
 }
 if(typeof module!=="undefined")module.exports=example
-else{
- const id=document.documentElement.lang==="id",sel=$("profile")
- profiles.forEach((p,i)=>sel.add(new Option(p[id?1:0],i)))
- function clearComparison(){$("diff").textContent=""}
+else {
+ const sel=$("profile")
+ profiles.forEach((p,i)=>sel.add(new Option(p[en?0:1],i)))
  $("load").onclick=()=>{
- if(doc.value&&!confirm(id?"Ganti kedua teks dan aturan?":"Replace both texts and the rules?"))return
- const x=example(+sel.value,id)
- doc.value=[x.name,x.field+": 2026",x.first,id?"Contoh  pertama.":"First  example."].join("\n")
- $("other").value=x.field+": 2027"
- $("fields").value=x.field;rules.value=x.rules
- pages=[];$("summary").textContent=id?"Contoh fiktif":"Illustrative template only"
- $("quotes").textContent=$("answer").textContent=$("extra").textContent=""
- clearComparison();reset();run()
- }
- $("second").onchange=async e=>{
- const f=e.target.files[0];if(!f)return
- e.target.value="";clearComparison()
- try{$("other").value=(await readPages(f)).join("\n")}catch(err){$("other").value="";$("diff").textContent=err.message}
- }
- for(const el of [doc,$("other"),$("fields")])el.addEventListener("input",clearComparison)
- $("compare").onclick=()=>{
- try{
- const rows=compareFields(doc.value,$("other").value,$("fields").value)
- const fmt=a=>a.map(t=>"#"+t.line+" "+t.value).join(" | ")||"—"
- const names={match:"sama",different:"berbeda",missing:"tidak ada",ambiguous:"ganda"}
- $("diff").textContent=rows.map(t=>t.label+" · "+(id?names[t.status]:t.status)+"\nA "+fmt(t.left)+"\nB "+fmt(t.right)).join("\n\n")
- }catch(e){$("diff").textContent=e.message}
+  const x=example(+sel.value,!en)
+  sample([x.name,x.field+": 2026",x.first,tr("First  example.","Contoh  pertama.")].join("\n"),
+   x.rules,x.field+": 2027",x.field)
  }
 }

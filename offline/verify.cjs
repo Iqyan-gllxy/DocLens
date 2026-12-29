@@ -71,6 +71,12 @@ async function main(){
  test("Unreadable total is manual review",output().includes("1 tinjauan manual")&&output().includes("Baris 3"));
  els.text.value="Test  value\n".repeat(51);els.rules.value="Tanpa spasi ganda";click("audit");
  test("Visible truncation beyond 50 findings",output().includes("51 temuan")&&output().includes("terbatas")&&els.result.log.length===51);
+ els.text.value="Hasil\nMetode\nID:";els.rules.value="Urutan: Metode > Hasil\nKolom wajib: ID";click("audit")
+ test("Order and blank field flagged",output().includes("2 temuan")&&!output().includes("Hasil"))
+ els.text.value="ID: A\nID: B";els.rules.value="Required field: ID";click("audit")
+ test("Repeated field requires manual review",output().includes("1 tinjauan manual")&&output().includes("Baris 1, 2"))
+ els.text.value="(Putra dan Dewi, 2026)\nDaftar Pustaka\nPutra, A (2026)";click("cite")
+ test("Two-author citation",output().includes("1 sitasi unik · 1 referensi"))
  events.pageshow();test("Page restoration clears all inputs",blank()&&!output());
 
  console.log(report.map((s,i)=>(i+1)+". PASS "+s).join("\n"));

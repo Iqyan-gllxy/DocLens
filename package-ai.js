@@ -16,9 +16,10 @@ const messages=[{id:1,method:"initialize",params:{protocolVersion:"2025-06-18"}}
  call(4,"compare_documents",{left:"ID: A",right:"ID: B",labels:"ID"}),
  call(5,"extract_guidelines",{guidelineText:"Intro\fRequired: Scope"}),
  call(6,"check_citations",{documentText:"(Putra, 2020)\nReferences\nLee (2021)"}),
- call(7,"audit_document",{documentText:"",guidelines:"Required: Title"})]
+ call(7,"audit_document",{documentText:"",guidelines:"Required: Title"}),
+ call(8,"review_summary",{documentText:"Classified example",guidelines:"Required field: Code"})]
 for(const [name,files] of Object.entries(packs)){
- const archive=zipSync(files)
+ const archive=zipSync(files,{mtime:new Date(2026,11,29)})
  const entries=unzipSync(archive)
  for(const key of Object.keys(files))assert.deepEqual(Buffer.from(entries[key]),files[key])
  if(entries["server.js"] && !process.argv.includes("--pack-only")){
@@ -31,7 +32,7 @@ for(const [name,files] of Object.entries(packs)){
  assert.equal(p.status,0,String(p.error||p.stderr))
  const out=p.stdout.trim().split(/\r?\n/).map(l=>JSON.parse(l).result)
  assert.equal(out[0].protocolVersion,"2025-06-18")
- assert.equal(out[1].tools.length,4)
+ assert.equal(out[1].tools.length,5)
  assert(out[1].tools.every(t=>t.annotations.readOnlyHint&&!t.annotations.openWorldHint))
  const get=i=>JSON.parse(out[i].content[0].text)
  assert.equal(get(2).results[0].code,"MISSING")
@@ -39,6 +40,8 @@ for(const [name,files] of Object.entries(packs)){
  assert.equal(get(4).candidates[0].page,2)
  assert.equal(get(5).issues.length,2)
  assert.equal(out[6].isError,true)
+ assert.equal(get(7).findings[0].code,"FIELD")
+ assert(!JSON.stringify(get(7)).includes("Classified"))
  }finally{for(const key of Object.keys(runtime))if(fs.existsSync(path.join(dir,key)))fs.unlinkSync(path.join(dir,key));fs.rmdirSync(dir)}
  }
  fs.writeFileSync(path.join("dist",name),archive)

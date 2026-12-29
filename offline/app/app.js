@@ -151,8 +151,8 @@ run("audit", () => {
   for (const t of a.results.slice(0, 50)) {
     rows.push(ref(t) + " · " + t.location.slice(0,250) + "\n" + t.action);
   }
-  const count = a.results.length + a.unknown.length;
-  show(a.words + " kata · " + a.checked.length + " aturan diperiksa · " + a.results.length + " temuan · " + a.unknown.length + " tinjauan manual" + (count>50?" · Hasil terbatas pada 50 baris.":""), rows.slice(0,50));
+  const count = a.totalFindings + a.unknown.length;
+  show(a.words + " kata · " + a.checked.length + " aturan diperiksa · " + a.totalFindings + " temuan · " + a.unknown.length + " tinjauan manual" + (a.duplicates.length?" · "+a.duplicates.length+" duplikat dilewati.":"") + (count>50?" · Hasil terbatas pada 50 baris.":""), rows.slice(0,50));
 });
 run("cite", () => {
   const r = citations(checked(byId("text").value));
@@ -161,7 +161,7 @@ run("cite", () => {
 });
 run("compare", () => {
   const labels = checked(byId("fields").value, 800, 1, 800);
-  const result = compareFields(checked(byId("text").value), checked(byId("other").value), labels);
+  const result = compareFields(checked(byId("text").value), checked(byId("other").value), labels,"id");
   const states = {match:"sama",different:"berbeda",missing:"hilang atau kosong",ambiguous:"ganda"};
   const lines = list => list.map(x=>x.line).slice(0,8).join(", ") || "—";
   show("Perbandingan teks literal · maks. delapan nomor baris per kolom", result.map((t,i) =>

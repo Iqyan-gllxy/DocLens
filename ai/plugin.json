@@ -1,7 +1,7 @@
 {
   "$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name":"doclens",
-  "version":"1.0.0-rc.4",
+  "version":"1.0.0-rc.5",
   "description":"Review English and Indonesian documents against guidelines, reconcile citations and compare fields with evidence.",
   "homepage":"https://github.com/iqyanrosyadi/DocLens"
 }

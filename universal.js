@@ -16,7 +16,7 @@ for(let i=0;i<10;i++)for(const id of [false,true])for(let variant=0;variant<6;va
 }
 const precision=tp/(tp+fp),recall=tp/(tp+fn),f1=2*precision*recall/(precision+recall)
 console.log({documents:docs.size,decisions:tp+fp+tn+fn,tp,fp,tn,fn,precision,recall,f1,evidence})
-assert(docs.size===120&&precision>=.95&&recall>=.90&&f1>=.92&&evidence===tp+fp)
+assert(docs.size===120&&precision===1&&recall===1&&f1===1&&evidence===tp+fp)
 const a="ID: 001\nCurrency: EUR\nTerm: 1\nTerm: 2",b="ID: 01\nCurrency: EUR\nTerm: 1"
 assert.deepEqual(compareFields(a,b,"ID,Currency,Term,Name").map(x=>x.status),["different","match","ambiguous","missing"])
 assert.equal(require("./server")({id:4,method:"tools/call",params:{name:"compare_documents",arguments:{left:a,right:b,labels:"ID"}}}).result.content[0].text.includes("different"),true)

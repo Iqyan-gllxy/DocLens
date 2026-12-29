@@ -1,0 +1,32 @@
+name: DocLens verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check published archives and restore pinned libraries
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          python3 restore-vendor.py
+      - name: Run tests and verify a reproducible build
+        run: |
+          node verify.cjs
+          git diff --exit-code -- dist
+      - name: Install test browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          ./node_modules/.bin/playwright install chromium
+      - name: Test unpacked extensions
+        run: |
+          unzip -q dist/DocLens-Offline-0.3.0.zip -d "$RUNNER_TEMP/offline"
+          unzip -q dist/DocLens-1.0.0-rc.5.zip -d "$RUNNER_TEMP/connected"
+          OFFLINE="$RUNNER_TEMP/offline/app" CONNECTED="$RUNNER_TEMP/connected" node tests/browser.cjs
